@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/YOUR-USERNAME/langlow/issues">Report a bug</a> ·
-  <a href="https://github.com/YOUR-USERNAME/langlow/issues">Request a feature</a>
+  <a href="https://github.com/Darsh-sudo-cloud/Langlow/issues">Report a bug</a> ·
+  <a href="https://github.com/Darsh-sudo-cloud/Langlow/issues">Request a feature</a>
 </p>
 
 ---
@@ -45,31 +45,67 @@ LANglow is built for learning and for quick, private transfers at home, in a cam
 
 ## Quick start
 
-Requires Python 3.10 or newer.
+### Requirements
+
+- Python 3.10 or newer
+- Sender and receiver devices on the same Wi-Fi network
+- A modern browser (Chrome, Edge, Firefox, or Safari)
+
+### 1. Install
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/langlow.git
-cd langlow
+git clone https://github.com/Darsh-sudo-cloud/Langlow.git
+cd Langlow
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Share a single file:
+### 2. Start sharing (sender)
+
+Run the server with the file or folder you want to share, and a PIN of at least 6 characters:
 
 ```bash
 python server.py path/to/file.pdf 482913
 ```
 
-Share a folder, and wait for three receivers before the server stops:
+To share a folder, it is zipped automatically:
 
 ```bash
-python server.py path/to/folder 482913 --receivers 3
+python server.py path/to/folder 482913
 ```
 
-Then open the `https://` address printed in the terminal on another device on the same Wi-Fi. Accept the self-signed certificate warning once, enter the PIN, and click Download.
+To wait for several receivers before the server stops, add `--receivers` followed by a number:
 
-Use a PIN of at least 6 characters. A longer passphrase is safer.
+```bash
+python server.py path/to/file.pdf 482913 --receivers 3
+```
+
+The terminal then prints an address such as `https://192.168.1.5:8000`. Keep this terminal open while people download.
+
+### 3. Open the site (receiver)
+
+On any device connected to the same Wi-Fi:
+
+1. Open a browser and type the `https://` address from the sender's terminal.
+2. The browser shows a warning that the connection is not private. This happens because LANglow uses a self-signed certificate, which is safe on your own network. Click **Advanced**, then **Proceed** (Chrome and Edge) or **Accept the Risk and Continue** (Firefox).
+3. The page shows the file name and size. Enter the PIN the sender gave you.
+4. Click **Download**. The progress bar and speed appear while the file downloads, and the file saves to your Downloads folder.
+
+If the page does not load, check the following:
+
+- Both devices are on the same Wi-Fi network.
+- The address was copied exactly from the terminal, and starts with `https://`.
+- Windows Firewall is not blocking Python. When it asks, allow access on private networks.
+- Reload with `Ctrl+F5` (or `Cmd+Shift+R` on Mac) to clear old page data.
+
+### 4. Testing on one computer
+
+You can test without a second device. Start the server, then open `https://localhost:8000` in your browser. Accept the certificate warning and download the file.
+
+### 5. Stopping the server
+
+The server stops by itself after the chosen number of receivers finish. To stop it early, press `Ctrl+C` in the sender's terminal.
 
 ## How it works
 
@@ -90,7 +126,7 @@ Use a PIN of at least 6 characters. A longer passphrase is safer.
 ## Folder structure
 
 ```
-langlow/
+Langlow/
 ├── assets/
 │   └── banner.svg          # README banner
 ├── static/
