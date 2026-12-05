@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LANglow</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="brand">LAN<span>glow</span></header>
+
+  <!-- Background layers -->
+  <div class="aurora"></div>
+  <div class="radar"></div>
+  <div class="bg-grid"></div>
+  <div class="data-stream stream-1"></div>
+  <div class="data-stream stream-2"></div>
+  <div class="data-stream stream-3"></div>
+  <div class="sparkles"></div>
+  <div class="spotlight"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="grain"></div>
+
+  <!-- HUD frame -->
+  <div class="hud-corner c-tl"></div>
+  <div class="hud-corner c-tr"></div>
+  <div class="hud-corner c-bl"></div>
+  <div class="hud-corner c-br"></div>
+  <div class="scanlines"></div>
+
+  <main class="card">
+    <div class="logo">&#8681;</div>
+    <h1>LAN Share</h1>
+    <p class="subtitle">Enter the PIN shown on the sender's screen to receive your file.</p>
+    <p id="info" class="info">Loading file details...</p>
+
+    <input id="pin" type="password" placeholder="Enter PIN" autocomplete="off">
+    <button id="download">Download</button>
+
+    <div class="bar"><div id="bar"></div></div>
+    <div class="stats"><span id="percent">0%</span><span id="speed"></span></div>
+    <p id="status"></p>
+
+    <p class="footer">&#128274; Encrypted end to end with AES-256-GCM</p>
+  </main>
+   <aside class="side side-left">
+    <div class="panel">
+      <p class="panel-title">SYSTEM</p>
+      <p class="row"><span>Mode</span><b>LOCAL</b></p>
+      <p class="row"><span>Cipher</span><b>AES-256</b></p>
+      <p class="row"><span>KDF</span><b>PBKDF2</b></p>
+      <p class="row"><span>Chunk</span><b>1 MB</b></p>
+      <div class="meter">
+        <i style="--d: 0s"></i><i style="--d: 0.2s"></i><i style="--d: 0.4s"></i>
+        <i style="--d: 0.1s"></i><i style="--d: 0.3s"></i><i style="--d: 0.5s"></i>
+        <i style="--d: 0.25s"></i><i style="--d: 0.45s"></i>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="side side-right">
+    <div class="panel">
+      <p class="panel-title">NETWORK</p>
+      <p class="row"><span>Port</span><b>8000</b></p>
+      <p class="row"><span>Protocol</span><b>HTTPS</b></p>
+      <p class="row"><span>Signal</span><b>STRONG</b></p>
+      <p class="row"><span>Auth</span><b>PIN</b></p>
+      <div class="meter">
+        <i style="--d: 0.3s"></i><i style="--d: 0s"></i><i style="--d: 0.5s"></i>
+        <i style="--d: 0.15s"></i><i style="--d: 0.4s"></i><i style="--d: 0.2s"></i>
+        <i style="--d: 0.35s"></i><i style="--d: 0.1s"></i>
+      </div>
+    </div>
+  </aside>
+  <p class="credit">Made by Darsh Vora</p>
+
+  <script>
+    // Move the spotlight to follow the mouse or finger
+    document.addEventListener("pointermove", (e) => {
+      document.body.style.setProperty("--mx", e.clientX + "px");
+      document.body.style.setProperty("--my", e.clientY + "px");
+    });
+  </script>
+  <script src="/static/receiver.js"></script>
+</body>
+</html>
