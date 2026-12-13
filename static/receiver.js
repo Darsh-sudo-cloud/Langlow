@@ -129,6 +129,7 @@ async function download() {
     // Tell the sender the transfer is complete. The server may stop right after this.
     fetch("/done", { method: "POST", headers: { "X-Session": state.token } }).catch(() => {});
     setStatus("Done. The file has been saved.", "success");
+    celebrate();
   } catch (err) {
     const hint = state ? " Click Download to resume." : "";
     setStatus(`${err.message}${hint}`, "error");
@@ -150,7 +151,75 @@ function setStatus(text, type = "") {
   el.className = type;
 }
 
+// Short burst of colored confetti when the file is saved
+function celebrate() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const canvas = document.createElement("canvas");
+  canvas.id = "confetti";
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+
+  const colors = ["#a855f7", "#22d3ee", "#f472b6", "#34d399", "#ffffff"];
+  const pieces = Array.from({ length: 150 }, () => ({
+    x: innerWidth / 2,
+    y: innerHeight / 2,
+    vx: (Math.random() - 0.5) * 16,
+    vy: -(Math.random() * 14 + 4),
+    size: Math.random() * 6 + 4,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    spin: (Math.random() - 0.5) * 0.3,
+    angle: 0,
+  }));
+
+  let frames = 0;
+  function frame() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const p of pieces) {
+      p.vy += 0.35;   // gravity
+      p.vx *= 0.99;   // air resistance
+      p.x += p.vx;
+      p.y += p.vy;
+      p.angle += p.spin;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      ctx.restore();
+    }
+
+    if (++frames < 180) requestAnimationFrame(frame);
+    else canvas.remove();
+  }
+  requestAnimationFrame(frame);
+}
+
+// Copy the receiver address so it can be shared with others on the network
+async function copyLink() {
+  const url = location.origin;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(url);
+    } else {
+      // Fallback for browsers that block the clipboard API
+      const box = Object.assign(document.createElement("textarea"), { value: url });
+      document.body.appendChild(box);
+      box.select();
+      document.execCommand("copy");
+      box.remove();
+    }
+    setStatus("Link copied. Share it with anyone on this network.", "success");
+  } catch {
+    setStatus(`Could not copy. The address is ${url}`, "error");
+  }
+}
+
 $("download").addEventListener("click", download);
+$("copy").addEventListener("click", copyLink);
 $("pin").addEventListener("keydown", (e) => {
   if (e.key === "Enter") download();
 });

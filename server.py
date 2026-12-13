@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import io
 import os
 import secrets
 import socket
@@ -10,6 +11,8 @@ import time
 import zipfile
 from pathlib import Path
 
+import qrcode
+from qrcode.image.svg import SvgPathImage
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from flask import Flask, Response, abort, jsonify, request
 
@@ -82,6 +85,53 @@ def status_line() -> str:
     return f"Receivers finished: {len(finished)} of {MAX_RECEIVERS}. Connected now: {len(sessions) - len(finished)}"
 
 
+def lan_ip() -> str:
+    """Find this machine's LAN address. Opening a UDP socket sends no data."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+    except OSError:
+        return "localhost"
+
+
+def receiver_url() -> str:
+    return f"https://{lan_ip()}:{PORT}"
+
+
+def print_qr(url: str):
+    """Print a QR code made of text blocks, so it shows in the terminal."""
+    qr = qrcode.QRCode(border=1)
+    qr.add_data(url)
+    qr.make(fit=True)
+    qr.print_ascii(invert=True)
+
+
+QR_PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LANglow QR</title>
+  <style>
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: #0b0b1a; color: #f8fafc; font-family: system-ui, sans-serif;
+    }
+    .box { background: #fff; padding: 24px; border-radius: 20px; }
+    .box svg { width: min(70vmin, 420px); height: auto; display: block; }
+    p { font-family: ui-monospace, Consolas, monospace; color: #94a3b8; text-align: center; }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="box">__SVG__</div>
+    <p>Scan with your phone camera, then accept the certificate warning.<br>__URL__</p>
+  </div>
+</body>
+</html>"""
+
+
 @app.get("/")
 def index():
     return app.send_static_file("index.html")
@@ -91,6 +141,17 @@ def index():
 def info():
     """Public file details, shown before the PIN is entered. Contains no key material."""
     return jsonify({"name": shared.name, "size": shared.size})
+
+
+@app.get("/qr")
+def qr_page():
+    """Show a large QR code of the receiver address, for a phone to scan from this screen."""
+    url = receiver_url()
+    img = qrcode.make(url, image_factory=SvgPathImage)
+    buf = io.BytesIO()
+    img.save(buf)
+    svg = buf.getvalue().decode()
+    return QR_PAGE.replace("__SVG__", svg).replace("__URL__", url)
 
 
 @app.post("/unlock")
@@ -153,16 +214,6 @@ def done():
     return jsonify({"ok": True})
 
 
-def lan_ip() -> str:
-    """Find this machine's LAN address. Opening a UDP socket sends no data."""
-    try:
-        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-            s.connect(("8.8.8.8", 80))
-            return s.getsockname()[0]
-    except OSError:
-        return "localhost"
-
-
 if __name__ == "__main__":
     args = sys.argv[1:]
     if "--receivers" in args:
@@ -188,8 +239,12 @@ if __name__ == "__main__":
     shared = SharedFile(stream, name, PIN)
     print(f"Sharing {shared.name} ({shared.size} bytes) in {len(shared.chunks)} chunks")
     print(f"Waiting for {MAX_RECEIVERS} receiver(s). Press Ctrl+C to stop early.")
-    print(f"On another device, open: https://{lan_ip()}:{PORT}")
+
+    url = receiver_url()
+    print(f"On another device, open: {url}")
     print("Your browser will warn about the self-signed certificate. Choose Advanced, then continue.")
     print(f"After {MAX_ATTEMPTS} wrong PINs, that device is locked out for {LOCKOUT_SECONDS} seconds.")
+    print("Scan this QR code with a phone camera, or open https://localhost:8000/qr for a larger one:")
+    print_qr(url)
 
     app.run(host="0.0.0.0", port=PORT, ssl_context="adhoc", threaded=True)

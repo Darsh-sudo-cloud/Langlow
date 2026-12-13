@@ -30,22 +30,8 @@
   <div class="hud-corner c-br"></div>
   <div class="scanlines"></div>
 
-  <main class="card">
-    <div class="logo">&#8681;</div>
-    <h1>LAN Share</h1>
-    <p class="subtitle">Enter the PIN shown on the sender's screen to receive your file.</p>
-    <p id="info" class="info">Loading file details...</p>
-
-    <input id="pin" type="password" placeholder="Enter PIN" autocomplete="off">
-    <button id="download">Download</button>
-
-    <div class="bar"><div id="bar"></div></div>
-    <div class="stats"><span id="percent">0%</span><span id="speed"></span></div>
-    <p id="status"></p>
-
-    <p class="footer">&#128274; Encrypted end to end with AES-256-GCM</p>
-  </main>
-   <aside class="side side-left">
+  <!-- Left panel -->
+  <aside class="side side-left">
     <div class="panel">
       <p class="panel-title">SYSTEM</p>
       <p class="row"><span>Mode</span><b>LOCAL</b></p>
@@ -60,6 +46,7 @@
     </div>
   </aside>
 
+  <!-- Right panel -->
   <aside class="side side-right">
     <div class="panel">
       <p class="panel-title">NETWORK</p>
@@ -74,6 +61,24 @@
       </div>
     </div>
   </aside>
+
+  <main class="card">
+    <div class="logo">&#8681;</div>
+    <h1>LAN Share</h1>
+    <p class="subtitle">Enter the PIN shown on the sender's screen to receive your file.</p>
+    <p id="info" class="info">Loading file details...</p>
+
+    <input id="pin" type="password" placeholder="Enter PIN" autocomplete="off">
+    <button id="download">Download</button>
+    <button id="copy" class="secondary">Copy link</button>
+
+    <div class="bar"><div id="bar"></div></div>
+    <div class="stats"><span id="percent">0%</span><span id="speed"></span></div>
+    <p id="status"></p>
+
+    <p class="footer">&#128274; Encrypted end to end with AES-256-GCM</p>
+  </main>
+
   <p class="credit">Made by Darsh Vora</p>
 
   <script>

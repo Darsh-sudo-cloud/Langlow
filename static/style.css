@@ -267,6 +267,99 @@ body {
   pointer-events: none;
 }
 
+/* ===== Brand header ===== */
+.brand {
+  position: fixed;
+  top: 18px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  margin: 0;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #fff;
+  text-shadow: 0 0 12px var(--accent-1), 0 0 24px var(--accent-2);
+  pointer-events: none;
+}
+
+.brand span {
+  color: var(--accent-2);
+}
+
+/* ===== Side panels ===== */
+.side {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1;
+  width: 200px;
+  pointer-events: none;
+}
+
+.side-left { left: 24px; }
+.side-right { right: 24px; }
+
+.panel {
+  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.panel-title {
+  margin: 0 0 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--accent-2);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.35rem 0;
+}
+
+.row b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Animated bars that rise and fall at different speeds */
+.meter {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 48px;
+  margin-top: 0.9rem;
+}
+
+.meter i {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(to top, var(--accent-1), var(--accent-2));
+  transform-origin: bottom;
+  animation: eq 1.2s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+
+.side-right .meter i {
+  background: linear-gradient(to top, var(--accent-3), var(--accent-1));
+}
+
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.3); }
+  50%      { transform: scaleY(1); }
+}
+
 /* ===== Card ===== */
 .card {
   position: relative;
@@ -421,6 +514,18 @@ button:disabled {
   transform: none;
 }
 
+/* Secondary button, such as Copy link */
+button.secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: none;
+}
+
+button.secondary:hover {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
 /* ===== Progress ===== */
 .bar {
   height: 10px;
@@ -490,106 +595,14 @@ button:disabled {
   .data-stream { width: 90px; }
 }
 
+@media (max-width: 1000px) {
+  .side { display: none; }
+}
+
 /* Turn off motion for people who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
   }
-}
-/* ===== Brand header ===== */
-.brand {
-  position: fixed;
-  top: 18px;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  margin: 0;
-  text-align: center;
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  color: #fff;
-  text-shadow: 0 0 12px var(--accent-1), 0 0 24px var(--accent-2);
-  pointer-events: none;
-}
-
-.brand span {
-  color: var(--accent-2);
-}
-/* ===== Side panels ===== */
-.side {
-  position: fixed;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 1;
-  width: 200px;
-  pointer-events: none;
-}
-
-.side-left { left: 24px; }
-.side-right { right: 24px; }
-
-.panel {
-  padding: 1rem 1.1rem;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(34, 211, 238, 0.25);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
-  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
-.panel-title {
-  margin: 0 0 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--accent-2);
-}
-
-.row {
-  display: flex;
-  justify-content: space-between;
-  margin: 0.35rem 0;
-}
-
-.row b {
-  color: var(--text);
-  font-weight: 600;
-}
-
-/* Animated bars that rise and fall at different speeds */
-.meter {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 48px;
-  margin-top: 0.9rem;
-}
-
-.meter i {
-  flex: 1;
-  height: 100%;
-  border-radius: 2px;
-  background: linear-gradient(to top, var(--accent-1), var(--accent-2));
-  transform-origin: bottom;
-  animation: eq 1.2s ease-in-out infinite;
-  animation-delay: var(--d);
-}
-
-.side-right .meter i {
-  background: linear-gradient(to top, var(--accent-3), var(--accent-1));
-}
-
-@keyframes eq {
-  0%, 100% { transform: scaleY(0.3); }
-  50%      { transform: scaleY(1); }
-}
-
-/* Hide the side panels on narrow screens so they don't crowd the card */
-@media (max-width: 1000px) {
-  .side { display: none; }
 }
